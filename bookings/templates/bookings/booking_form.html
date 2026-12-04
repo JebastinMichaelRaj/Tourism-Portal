@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}Book {{ package.title }}{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 mb-3">Book your trip</h1>
+    <div class="card shadow-sm"><div class="card-body">
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button class="btn btn-success" type="submit">Confirm booking request</button>
+        <a class="btn btn-link" href="{{ package.get_absolute_url }}">Cancel</a>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">{{ package.title }}</h2>
+      <p class="text-muted mb-2">📍 {{ package.destination }}</p>
+      <ul class="list-unstyled mb-3">
+        <li>📅 {{ package.start_date|date:"d M Y" }} → {{ package.end_date|date:"d M Y" }}</li>
+        <li>💺 {{ package.available_seats }} seat{{ package.available_seats|pluralize }} left</li>
+        <li>💵 {{ package.price|money }} per traveler</li>
+      </ul>
+      <div class="border-top pt-3 d-flex justify-content-between fs-5">
+        <span>Estimated total</span><strong id="total" data-price="{{ package.price }}" data-symbol="{{ CURRENCY_SYMBOL|default:'' }}">{{ package.price|money }}</strong>
+      </div>
+      <p class="small text-muted mb-0 mt-2">Bookings start as <em>pending</em> and are confirmed by our team. You can cancel until departure.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById("id_travelers");
+    var total = document.getElementById("total");
+    if (!input || !total) return;
+    var price = parseFloat(total.dataset.price);
+    function update() {
+      var n = parseInt(input.value, 10);
+      if (isNaN(n) || n < 1) n = 0;
+      var amount = (price * n).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      total.textContent = total.dataset.symbol + amount;
+    }
+    input.addEventListener("input", update);
+    update();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}Review moderation{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Review moderation</h1>
+<ul class="nav nav-pills mb-3">
+  {% for value, label in statuses %}<li class="nav-item"><a class="nav-link {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>{% endfor %}
+  <li class="nav-item"><a class="nav-link {% if status == 'all' %}active{% endif %}" href="?status=all">All</a></li>
+</ul>
+<form method="get" class="row g-2 mb-3">
+  <input type="hidden" name="status" value="{{ status }}">
+  <div class="col-md-8"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search title, comment, customer or package"></div>
+  <div class="col-md-4"><button class="btn btn-primary" type="submit">Search</button></div>
+</form>
+{% for r in reviews %}
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between">
+      <div><strong>{{ r.title }}</strong> <span class="text-warning">{{ r.rating|stars }}</span></div>
+      <span class="badge text-bg-{{ r.status|status_badge }}">{{ r.get_status_display }}</span>
+    </div>
+    <p class="my-2">{{ r.comment|linebreaksbr }}</p>
+    <div class="small text-muted mb-2">{{ r.user.get_full_name|default:r.user.username }} on <a href="{{ r.package.get_absolute_url }}">{{ r.package.title }}</a> · {{ r.created_at|date:"d M Y" }}</div>
+    <form method="post" action="{% url 'feedback:moderate' r.pk %}" class="d-inline">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if r.status != "approved" %}<button class="btn btn-sm btn-success" name="action" value="approve">Approve</button>{% endif %}
+      {% if r.status != "rejected" %}<button class="btn btn-sm btn-warning" name="action" value="reject">Reject</button>{% endif %}
+      {% if r.status != "pending" %}<button class="btn btn-sm btn-outline-secondary" name="action" value="pending">Mark pending</button>{% endif %}
+    </form>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'feedback:delete' r.pk %}">Delete</a>
+  </div></div>
+{% empty %}<div class="alert alert-info">No reviews in this view.</div>{% endfor %}
+{% include "partials/pagination.html" %}
+{% endblock %}

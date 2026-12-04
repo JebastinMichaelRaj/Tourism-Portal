@@ -1,0 +1,12 @@
+body { background: #f6f8fb; }
+.navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.hero { background: linear-gradient(135deg, #0d6efd 0%, #20c997 100%); color: #fff; border-radius: 1rem; }
+.package-card { transition: transform .15s ease, box-shadow .15s ease; }
+.package-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1.25rem rgba(0,0,0,.12) !important; }
+.package-img { height: 180px; width: 100%; object-fit: cover; }
+.placeholder-img { background: linear-gradient(135deg, #6610f2, #0dcaf0); font-size: 1.25rem; }
+.detail-img { max-height: 380px; width: 100%; object-fit: cover; border-radius: .75rem; }
+.stat-card .display-6 { font-weight: 700; }
+.bar-track { background: #e9ecef; border-radius: .25rem; height: 1.25rem; }
+.bar-fill { background: #0d6efd; height: 100%; border-radius: .25rem; min-width: 2px; }
+footer { color: #6c757d; }

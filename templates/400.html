@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Bad request{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1 fw-bold text-primary">400</h1>
+  <h2>Bad request</h2>
+  <p class="text-muted">The request could not be understood.</p>
+  <a class="btn btn-primary" href="{% url 'core:home' %}">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}{{ package.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'packages:list' %}">Packages</a></li><li class="breadcrumb-item active">{{ package.title }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if package.image %}<img class="detail-img mb-3" src="{{ package.image.url }}" alt="{{ package.title }}">
+    {% else %}<div class="detail-img placeholder-img d-flex align-items-center justify-content-center text-white display-6 mb-3" style="height:260px">{{ package.destination }}</div>{% endif %}
+    <h1 class="h2">{{ package.title }} {% if not package.is_active %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</h1>
+    <p class="text-muted">📍 {{ package.destination }}
+      {% if package.review_count %} · <span class="text-warning">{{ package.avg_rating|stars }}</span> {{ package.avg_rating|floatformat:1 }} ({{ package.review_count }} review{{ package.review_count|pluralize }}){% endif %}</p>
+    <div class="card shadow-sm mb-4"><div class="card-body">{{ package.description|linebreaks }}</div></div>
+
+    <h2 class="h4" id="reviews">Traveler reviews</h2>
+    {% if can_review %}<a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'feedback:create' package.pk %}">Write a review</a>{% endif %}
+    {% if user_review %}
+      <div class="alert alert-light border">Your review is <span class="badge text-bg-{{ user_review.status|status_badge }}">{{ user_review.get_status_display }}</span>.
+        <a href="{% url 'feedback:update' user_review.pk %}">Edit</a> · <a href="{% url 'feedback:delete' user_review.pk %}">Delete</a></div>
+    {% endif %}
+    {% for review in reviews %}
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between"><strong>{{ review.title }}</strong><span class="text-warning">{{ review.rating|stars }}</span></div>
+        <p class="mb-1">{{ review.comment|linebreaksbr }}</p>
+        <small class="text-muted">{{ review.user.get_full_name|default:review.user.username }} · {{ review.created_at|date:"d M Y" }}</small>
+      </div></div>
+    {% empty %}<p class="text-muted">No reviews yet.</p>{% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm position-sticky" style="top: 80px">
+      <div class="card-body">
+        <div class="display-6 fw-bold">{{ package.price|money }}</div>
+        <div class="text-muted mb-3">per traveler</div>
+        <ul class="list-unstyled mb-3">
+          <li>📅 <strong>{{ package.start_date|date:"d M Y" }}</strong> → {{ package.end_date|date:"d M Y" }}</li>
+          <li>⏱ {{ package.duration_days }} day{{ package.duration_days|pluralize }}</li>
+          <li>💺 {% if package.available_seats == 0 %}<span class="text-danger">Sold out</span>{% else %}<strong>{{ package.available_seats }}</strong> of {{ package.total_seats }} seats left{% endif %}</li>
+        </ul>
+        <div class="progress mb-3" role="progressbar" aria-label="Seats booked" aria-valuenow="{{ package.occupancy_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ package.occupancy_percent }}%"></div></div>
+        {% if user.is_staff %}
+          <div class="small text-muted mb-2">{{ booking_count }} booking{{ booking_count|pluralize }} on record.</div>
+          <div class="d-grid gap-2"><a class="btn btn-primary" href="{% url 'packages:update' package.pk %}">Edit package</a><a class="btn btn-outline-danger" href="{% url 'packages:delete' package.pk %}">Delete package</a></div>
+        {% elif can_book %}
+          <div class="d-grid"><a class="btn btn-success btn-lg" href="{% url 'bookings:create' package.pk %}">Book now</a></div>
+          {% if not user.is_authenticated %}<div class="small text-muted mt-2">You'll be asked to log in first.</div>{% endif %}
+        {% else %}
+          <button class="btn btn-secondary w-100" disabled>{% if package.available_seats == 0 %}Sold out{% else %}Not available{% endif %}</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

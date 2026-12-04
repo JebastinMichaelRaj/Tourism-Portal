@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}{{ customer.get_full_name|default:customer.username }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'accounts:customer_list' %}">Customers</a></li><li class="breadcrumb-item active">{{ customer.username }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm"><div class="card-body">
+      <h1 class="h4">{{ customer.get_full_name|default:customer.username }}</h1>
+      <p class="text-muted mb-2">@{{ customer.username }} {% if customer.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}</p>
+      <dl class="mb-3">
+        <dt>Email</dt><dd>{{ customer.email|default:"—" }}</dd>
+        <dt>Phone</dt><dd>{{ customer.profile.phone|default:"—" }}</dd>
+        <dt>Location</dt><dd>{{ customer.profile.city|default:"—" }}{% if customer.profile.country %}, {{ customer.profile.country }}{% endif %}</dd>
+        <dt>Joined</dt><dd>{{ customer.date_joined|date:"d M Y" }}</dd>
+        <dt>Confirmed spend</dt><dd>{{ total_spent|money }}</dd>
+      </dl>
+      <form method="post" action="{% url 'accounts:customer_toggle' customer.pk %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn-outline-{% if customer.is_active %}danger{% else %}success{% endif %}" type="submit">{% if customer.is_active %}Deactivate account{% else %}Activate account{% endif %}</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4"><div class="card-header fw-semibold">Booking history</div>
+      <div class="table-responsive"><table class="table mb-0 align-middle">
+        <thead><tr><th>Ref</th><th>Package</th><th>Departure</th><th>Travelers</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr><td><a href="{{ b.get_absolute_url }}">{{ b.reference }}</a></td><td>{{ b.package.title }}</td><td>{{ b.package.start_date|date:"d M Y" }}</td><td>{{ b.travelers }}</td><td>{{ b.total_price|money }}</td><td><span class="badge text-bg-{{ b.status|status_badge }}">{{ b.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">No bookings.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+    <div class="card shadow-sm"><div class="card-header fw-semibold">Reviews</div>
+      <div class="list-group list-group-flush">
+        {% for r in reviews %}<div class="list-group-item"><strong>{{ r.package.title }}</strong> <span class="text-warning">{{ r.rating|stars }}</span> <span class="badge text-bg-{{ r.status|status_badge }}">{{ r.get_status_display }}</span><br>{{ r.title }}</div>
+        {% empty %}<div class="list-group-item text-muted">No reviews.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Customers</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search name, username or email"></div>
+  <div class="col-md-3"><select class="form-select" name="state">
+    <option value="">All accounts</option>
+    <option value="active" {% if state == "active" %}selected{% endif %}>Active</option>
+    <option value="inactive" {% if state == "inactive" %}selected{% endif %}>Deactivated</option>
+  </select></div>
+  <div class="col-md-3"><button class="btn btn-primary" type="submit">Search</button> <a class="btn btn-outline-secondary" href="{% url 'accounts:customer_list' %}">Reset</a></div>
+</form>
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Joined</th><th class="text-end">Bookings</th><th class="text-end">Confirmed spend</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+      <tr>
+        <td><a href="{% url 'accounts:customer_detail' c.pk %}">{{ c.get_full_name|default:c.username }}</a><div class="small text-muted">@{{ c.username }}</div></td>
+        <td>{{ c.email }}</td><td>{{ c.profile.phone|default:"—" }}</td><td>{{ c.date_joined|date:"d M Y" }}</td>
+        <td class="text-end">{{ c.booking_count }}</td><td class="text-end">{{ c.total_spent|money|default:"—" }}</td>
+        <td>{% if c.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}</td>
+        <td class="text-end">
+          <form method="post" action="{% url 'accounts:customer_toggle' c.pk %}" class="d-inline">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-sm btn-outline-{% if c.is_active %}danger{% else %}success{% endif %}" type="submit">{% if c.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="8" class="text-muted p-3">No customers found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

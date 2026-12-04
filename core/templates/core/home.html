@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}Discover your next trip{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4 shadow-sm">
+  <h1 class="display-5 fw-bold">Discover your next adventure</h1>
+  <p class="lead mb-4">Hand-picked tour packages, instant seat availability and easy booking management.</p>
+  <form class="row g-2" method="get" action="{% url 'packages:list' %}">
+    <div class="col-md-5"><input type="text" name="destination" class="form-control form-control-lg" placeholder="Where to? e.g. Bali"></div>
+    <div class="col-md-4"><input type="date" name="date_from" class="form-control form-control-lg" aria-label="Departing from"></div>
+    <div class="col-md-3 d-grid"><button class="btn btn-dark btn-lg" type="submit">Search tours</button></div>
+  </form>
+</section>
+
+<div class="row text-center g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm"><div class="card-body"><div class="display-6">{{ stats.packages }}</div><div class="text-muted">Upcoming tours</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm"><div class="card-body"><div class="display-6">{{ stats.customers }}</div><div class="text-muted">Happy travelers</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm"><div class="card-body"><div class="display-6">{% if stats.avg_rating %}{{ stats.avg_rating|floatformat:1 }}{% else %}–{% endif %}</div><div class="text-muted">Average rating</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card shadow-sm"><div class="card-body"><div class="display-6">{{ stats.reviews }}</div><div class="text-muted">Traveler reviews</div></div></div></div>
+</div>
+
+{% if top_destinations %}
+<p class="mb-4"><strong>Popular destinations:</strong>
+  {% for d in top_destinations %}<a class="badge text-bg-light border text-decoration-none me-1" href="{% url 'packages:list' %}?destination={{ d.destination|urlencode }}">{{ d.destination }} ({{ d.total }})</a>{% endfor %}
+</p>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-end mb-3">
+  <h2 class="h4 mb-0">Departing soon</h2>
+  <a href="{% url 'packages:list' %}">View all packages →</a>
+</div>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for package in featured %}
+    {% include "packages/partials/_package_card.html" %}
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info">No upcoming packages yet. {% if user.is_staff %}<a href="{% url 'packages:create' %}">Add one</a>.{% endif %}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

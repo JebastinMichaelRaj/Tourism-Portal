@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-3">My profile</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Account</div><div class="card-body">
+      <p class="text-muted">Username: <strong>{{ user.username }}</strong> · Member since {{ user.date_joined|date:"d M Y" }}</p>
+      {% include "partials/form_fields.html" with form=user_form %}
+    </div></div>
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Contact details</div><div class="card-body">
+      {% include "partials/form_fields.html" with form=profile_form %}
+    </div></div>
+    <button class="btn btn-primary" type="submit">Save changes</button>
+    <a class="btn btn-link" href="{% url 'accounts:password_change' %}">Change password</a>
+  </form>
+</div></div>
+{% endblock %}

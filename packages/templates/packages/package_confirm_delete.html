@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete package{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="card shadow-sm border-danger"><div class="card-body">
+    <h1 class="h4">Delete “{{ package.title }}”?</h1>
+    {% if booking_count %}
+      <div class="alert alert-warning">This package has <strong>{{ booking_count }}</strong> booking(s) on record, so it cannot be deleted. Deactivate it instead (edit the package and untick “Is active”).</div>
+      <a class="btn btn-primary" href="{% url 'packages:update' package.pk %}">Edit package</a>
+      <a class="btn btn-link" href="{% url 'packages:detail' package.pk %}">Back</a>
+    {% else %}
+      <p>This action cannot be undone, and any reviews will be deleted too.</p>
+      <form method="post">{% csrf_token %}
+        <button class="btn btn-danger" type="submit">Yes, delete</button>
+        <a class="btn btn-link" href="{% url 'packages:detail' package.pk %}">Cancel</a>
+      </form>
+    {% endif %}
+  </div></div>
+</div></div>
+{% endblock %}

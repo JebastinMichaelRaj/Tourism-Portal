@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My bookings</h1>
+  <form method="get" class="d-flex gap-2">
+    <select class="form-select" name="status" onchange="this.form.submit()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover mb-0 align-middle">
+    <thead><tr><th>Ref</th><th>Package</th><th>Departure</th><th>Travelers</th><th>Total</th><th>Status</th><th>Booked</th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+      <tr>
+        <td><a href="{{ b.get_absolute_url }}">{{ b.reference }}</a></td>
+        <td><a href="{{ b.package.get_absolute_url }}">{{ b.package.title }}</a></td>
+        <td>{{ b.package.start_date|date:"d M Y" }}</td><td>{{ b.travelers }}</td><td>{{ b.total_price|money }}</td>
+        <td><span class="badge text-bg-{{ b.status|status_badge }}">{{ b.get_status_display }}</span></td>
+        <td>{{ b.booked_at|date:"d M Y" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="text-muted p-3">No bookings yet. <a href="{% url 'packages:list' %}">Find a tour</a>.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

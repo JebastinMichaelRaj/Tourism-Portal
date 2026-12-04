@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete review{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="card shadow-sm border-danger"><div class="card-body">
+    <h1 class="h4">Delete this review?</h1>
+    <p>“{{ review.title }}” on <strong>{{ review.package.title }}</strong> will be permanently removed.</p>
+    <form method="post">{% csrf_token %}
+      <button class="btn btn-danger" type="submit">Yes, delete</button>
+      <a class="btn btn-link" href="{{ review.package.get_absolute_url }}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

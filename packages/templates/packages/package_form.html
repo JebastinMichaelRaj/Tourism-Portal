@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-3">{{ heading }}</h1>
+  <div class="card shadow-sm"><div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      {% if object.pk %}<p class="text-muted small">Seats currently booked: {{ object.seats_booked }}. Changing the total keeps booked seats intact.</p>{% endif %}
+      <button class="btn btn-primary" type="submit">Save package</button>
+      <a class="btn btn-link" href="{% url 'packages:list' %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

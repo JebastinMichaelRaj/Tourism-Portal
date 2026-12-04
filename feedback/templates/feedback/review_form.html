@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3">{{ heading }}</h1>
+  <p class="text-muted">{{ package.title }} · {{ package.destination }}</p>
+  <div class="card shadow-sm"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <p class="small text-muted">Reviews are published after moderation.</p>
+      <button class="btn btn-primary" type="submit">Submit review</button>
+      <a class="btn btn-link" href="{{ package.get_absolute_url }}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

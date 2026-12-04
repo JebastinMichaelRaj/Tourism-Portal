@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+<div class="row g-3 mb-4 text-center">
+  <div class="col-6 col-md-3"><div class="card shadow-sm stat-card"><div class="card-body"><div class="display-6">{{ stats.total }}</div><div class="text-muted">Total bookings</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm stat-card"><div class="card-body"><div class="display-6">{{ stats.active }}</div><div class="text-muted">Active bookings</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm stat-card"><div class="card-body"><div class="display-6">{{ stats.spent|money }}</div><div class="text-muted">Confirmed spend</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card shadow-sm stat-card"><div class="card-body"><div class="display-6">{{ stats.reviews }}</div><div class="text-muted">Reviews written</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header fw-semibold">Upcoming trips</div>
+      <div class="list-group list-group-flush">
+        {% for b in upcoming %}
+          <a class="list-group-item list-group-item-action" href="{{ b.get_absolute_url }}">
+            <div class="d-flex justify-content-between">
+              <strong>{{ b.package.title }}</strong>
+              <span class="badge text-bg-{{ b.status|status_badge }}">{{ b.get_status_display }}</span>
+            </div>
+            <small class="text-muted">{{ b.package.destination }} · departs {{ b.package.start_date|date:"d M Y" }} · {{ b.travelers }} traveler{{ b.travelers|pluralize }} · {{ b.total_price|money }}</small>
+          </a>
+        {% empty %}
+          <div class="list-group-item text-muted">No upcoming trips. <a href="{% url 'packages:list' %}">Browse packages</a>.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between"><span class="fw-semibold">Recent bookings</span><a href="{% url 'bookings:my_bookings' %}">See all</a></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead><tr><th>Ref</th><th>Package</th><th>Booked</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for b in recent %}
+            <tr><td><a href="{{ b.get_absolute_url }}">{{ b.reference }}</a></td><td>{{ b.package.title }}</td><td>{{ b.booked_at|date:"d M Y" }}</td><td><span class="badge text-bg-{{ b.status|status_badge }}">{{ b.get_status_display }}</span></td></tr>
+          {% empty %}<tr><td colspan="4" class="text-muted">Nothing yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header fw-semibold">Share your experience</div>
+      <div class="list-group list-group-flush">
+        {% for b in to_review %}
+          <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'feedback:create' b.package_id %}">
+            <span>{{ b.package.title }}</span><span class="text-primary">Write review →</span>
+          </a>
+        {% empty %}<div class="list-group-item text-muted">You're all caught up.</div>{% endfor %}
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">My reviews</div>
+      <div class="list-group list-group-flush">
+        {% for r in my_reviews %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between"><strong>{{ r.package.title }}</strong><span class="badge text-bg-{{ r.status|status_badge }}">{{ r.get_status_display }}</span></div>
+            <span class="text-warning">{{ r.rating|stars }}</span> {{ r.title }}
+            <a class="small ms-2" href="{% url 'feedback:update' r.pk %}">Edit</a>
+          </div>
+        {% empty %}<div class="list-group-item text-muted">No reviews yet.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
